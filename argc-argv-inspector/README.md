@@ -3,15 +3,15 @@
 A program that prints all program arguments, with their index and byte length (size).
 
 ## Features
-- `--reverse` or `-r` - This option allows to print them in reverse order (No other array needed)
-- `--upper` or `-u` - This option allows to print the args in UPPER case. 
+- `--reverse` or `-r` - This option print the args in reverse order (No other array needed)
+- `--upper` or `-u` - This option print the args in UPPER case. 
 - Both options can be used simultaneously
 
 ## Build & Usage
 
 ```bash
 make
-./argv-inspector hello world 123 "hello world"
+./argc-argv-inspector hello world 123 "hello world"
 ```
 
 ### Example Output
@@ -20,17 +20,37 @@ make
 
 argc: 5
 
-argv[0]: ./argv-inspector
-argv[1]: hello
-argv[2]: world
-argv[3]: 123
-argv[4]: hello world
+[INDEX 0]
+Value:       ./argv-inspector
+Byte length: 16
+Address:     0x7fffffffexxx
 
-=== ARGUMENT SUMMARY ===
+[INDEX 1]
+Value:       hello
+Byte length: 5
+Address:     0x7fffffffexxx
 
-Program name: ./argv-inspector
-Arguments received: 4
-Total arguments (including argv[0]): 5
+[INDEX 2]
+Value:       world
+Byte length: 5
+Address:     0x7fffffffexxx
+
+[INDEX 3]
+Value:       123
+Byte length: 3
+Address:     0x7fffffffexxx
+
+[INDEX 4]
+Value:       hello world
+Byte length: 11
+Address:     0x7fffffffexxx
+
+[INDEX 5]
+Value:       NULL (argv[argc])
+
+=== SUMMARY ===
+Arguments excluding argv[0]: 4
+Total arguments including argv[0]: 5
 ```
 
 ## How It Works

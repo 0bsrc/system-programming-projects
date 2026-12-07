@@ -2,7 +2,7 @@
 A collection of my low level, system programming projects, built from scratch cuz i don't have a social life. 
  
 ## Projects
-- 
+- [argc-argv-inspector](./argc-argv-inspector) - Prints arguments with their index and byte length specified
 - [elf-checksec](./elf-checksec) - ELF binary parser and `checksec` clone *(Status: TODO)* 
 - [tiny-GDB](./tiny-GDB) - Minimal x86_64 debugger using `ptrace` *(Status: TODO)*
 

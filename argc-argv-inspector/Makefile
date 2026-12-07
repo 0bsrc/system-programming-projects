@@ -4,7 +4,8 @@ TARGET = argc-argv-inspector
 
 # Automatically find all .c files and map them to .o files
 SRCS = $(wildcard *.c)
-OBJS = $(SRCS:.c=.o) # Searches inside SRCS for files terminating in .c and replace .c extension with .o extension.
+OBJS = $(SRCS:.c=.o) 
+# Searches inside SRCS for files terminating in .c and replace .c extension with .o extension.
 
 # Default rule (runs when you just type 'make')
 all: $(TARGET)
@@ -13,16 +14,16 @@ all: $(TARGET)
 $(TARGET): $(OBJS)
 	$(CC) $(CFLAGS) -o $@ $^
 	
-	# $@ - current target (in this case $(TARGET))
-	# $^ Every target dependencies
+# $@ - current target (in this case $(TARGET))
+# $^ Every target dependencies
 
 # Compile each .c file into an .o object file
 %.o: %.c
 	$(CC) $(CFLAGS) -c $< -o $@
 
-	# $< - The first dependency (from left) of the target
-	  # This expression select every .o file, for this reason $< is ok
-	# -c -> Tells to compile without linking (this is done above)
+# $< - The first dependency (from left) of the target
+# This expression select every .o file, for this reason $< is ok
+# -c -> Tells to compile without linking (this is done above)
 
 # Remove build artifacts
 clean:

@@ -2,7 +2,7 @@
 *.o
 
 # Executables (your Makefile-generated binaries)
-argv-inspector
+argc-argv-inspector
 wc-clone
 
 # Others

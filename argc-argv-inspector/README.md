@@ -53,7 +53,5 @@ Arguments excluding argv[0]: 4
 Total arguments including argv[0]: 5
 ```
 
-## How It Works
-
 ## References & Resources
 * [Beej's Guides To C Programming](https://beej.us/guide/bgc/html/split/)

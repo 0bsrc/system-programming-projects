@@ -68,7 +68,7 @@ fn main() {
 
     // No arguments
     
-    if args.len == 1 {
+    if args.len() == 1 {
         eprintln!("Usage: {} [--upper|-u] [--reverse|-r] [ARGUMENT...]", args[0]);
         process::exit(1);
 
@@ -77,10 +77,10 @@ fn main() {
 
     // Unknown options
 
-    match verify_unknown_options(args) {
+    match verify_unknown_options(&args) {
         Ok(()) => {},
         Err(msg) => {
-            eprintln("{msg}");
+            eprintln!("{msg}");
         }
     }
 
@@ -103,9 +103,9 @@ fn main() {
     // UPPERCASE
 
     if uppercase_enabled {
-        for arg in args.iter_mut.skip(1) {
+        for arg in args.iter_mut().skip(1) {
             if !is_known_option(arg.as_str()) {
-                to_upper(arg);
+                to_upper(arg); // args.iter_mut() converts the elements from str to &mut String
             }
         }
     }
@@ -126,7 +126,7 @@ fn verify_unknown_options(args: &[String]) -> Result<(), String> {
         }
     }
 
-    Ok(());
+    Ok(())
 }
 
 fn contains_option(args: &[String], full: &str, short: &str) -> bool {
@@ -142,40 +142,48 @@ fn contains_option(args: &[String], full: &str, short: &str) -> bool {
 fn is_known_option(arg: &str) -> bool {
 
     OPTIONS.iter().any(|option| {
-        option == arg
+        *option == arg
     })
+
+    // Remember that option is of type &&str, so you need *option to get a &str type
+    // WHY?: OPTIONS is a sort of collection of &str values. In the .any() function the `option` are
+    // just references to those values.
+    //
+    // you cannot say &str == &str -> their size at compile time is unknown. 
+    // The size of &str is already known at compile time, it's a 16Byte data containg the pointer (to the buffer in
+    // the heap) + length of the string.
 }
 
 fn to_upper(argument: &mut String){
     argument.make_ascii_uppercase();
 }
 
-fn print_everything(args: &[String], reverseEnabled: bool) {
+fn print_everything(args: &[String], reverse_enabled: bool) {
 
     // Create a list of indices for the arguments that are not options
 
     let mut indices: Vec<usize> = (0..args.len()).filter(|index| {
-        *index == 0 || !isknown_option(args[*index].as_str())  
-    })
+        *index == 0 || !is_known_option(args[*index].as_str())  
+    }).collect();
 
-    // filter() expects a reference, a sort of pointer to the usize (similar to c size_t ?) values.
+    // filter() index values are &usize, just a reference to the indices. 
     // For this reason we use *index (dereference). index is &usize meaning a reference to the usize value, so to access its value we need to dereference
+    // 0 is of type usize, so we need to dereference index -> *index == 0 -> usize == usize
 
-    if reverseEnabled {
+    if reverse_enabled {
         indices.reverse();
     }
 
     // Print banner 
-    println!("=== ARGC / ARGV INSPECTOR ===");
+    println!("=== ARGC / ARGV INSPECTOR ===\n");
 
     println!("argc = {}", args.len());
 
-    let mut counter: &i32 = 0;
-    for index in indices {
+    for index in indices.iter() {
 
         let argument = &args[*index]; // here & is needed because args is just a reference, it's borrowed data
         
-        println!("[INDEX {}]", *index);
+        println!("\n[INDEX {}]", *index);
         println!("Value :       {}", argument); // WHY argument?? Shouldn't it be *argument? Well, you could use *argument instead, 
                                           // but the rust compiler, in order to maintain the code clean, handles the
                                           // dereference by itself. 
@@ -185,15 +193,14 @@ fn print_everything(args: &[String], reverseEnabled: bool) {
                                                            // without using :p, it doesn't allow you
                                                            // to print raw hex values.
         // argument.as_ptr() returns the address of the buffer containing the actual value for that borrowed data, in the heap
-verify_unknown_options        // &argument would give you the address for the portion of memory that contains the pointer
+        // &argument would give you the address for the portion of memory that contains the pointer
         // to the buffer in the heap, the length of the string and the capacity of the string.
     }
 
     let total_args_without_options = indices.len();
-    println!("=== SUMMARY ===");
+    println!("\n=== SUMMARY ===");
     println!("Arguments excluding argv[0]:       {}", total_args_without_options-1);
     println!("Total arguments including argv[0]: {}", total_args_without_options);  
-
 }
 
 

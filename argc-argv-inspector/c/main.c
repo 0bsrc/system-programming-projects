@@ -13,14 +13,20 @@
 
 const char *options[] = {"--reverse", "-r", "--upper", "-u"};
 
+/** INDICES STRUCT*/
+typedef struct {
+    int *data;
+    int length;
+} Indices;
+
 /* FUNCTIONS PROTOTYPES */
 
 void error_handling(int);
 int contain_option(char**, char*,char*);
 void verify_unknown_options(char**);
 char* to_upper(char*);
-void reverse(int,char**);
-void print_result(char**,int, int);
+void reverse(int*, int);
+void print_result(char**,int,int,Indices);
 int existingOption(char*);
 /* MAIN FUNCTION */
 
@@ -33,41 +39,49 @@ int main(int argc, char** argv){
 
 	/* ERROR HANDLING **/ 
 	// no arguments error
-	if(argc==1) error_handling(errno);
+	if(argc==1){
+		fprintf(stderr, "Error in '%s' : No Arguments Provided", __func__);
+		exit(1);
+	} 
 
 	// unknown-options error
 	verify_unknown_options(argv);
 
+	/*Indices array*/
+	Indices indices = {
+		.data = malloc(argc * sizeof *indices.data),
+		.length = 0,
+	};
+
+	if(indices.data == NULL){
+		error_handling(errno);
+	}
+
+	int i = 0, k = 0;
+	while(argv[i] != NULL){
+		if(!existingOption(argv[i])){
+			indices.data[k] = i;
+			++k;
+		}
+		++i;
+	}
+	indices.length = k;
+
 	/* UPPER OPTION */
 	if(contain_option(argv, "--upper", "-u")){
-		int i = 1;
-		while(argv[i] != NULL){ 
-
-			if(!existingOption(argv[i])){
-				argv[i] = to_upper(argv[i]); 
-			}else if(strcmp(argv[i], "--upper") == 0 || strcmp(argv[i], "-u") == 0){
-				argv[i] = "--invalidated";
-			}
-			++i;	
+		for(int k = 1; k < indices.length; ++k){
+			argv[k] = to_upper(argv[indices.data[k]]);
 		}
 	}
 
 	/* REVERSE OPTION */
-	int reverseVal = 0;
-	if(contain_option(argv, "--reverse", "-r")){
-		int i = 1;
-		reverseVal = 1;	
-		while(argv[i] != NULL){
-			if(strcmp(argv[i], "--reverse") == 0 || strcmp(argv[i], "-r") == 0){
-				argv[i] = "--invalidated";
-			}
-			++i;
-		}	
-	}
+	int reverseVal = contain_option(argv, "--reverse", "-r");
 
-	print_result(argv,reverseVal, argc);
+	print_result(argv,reverseVal, argc, indices);
 
-	return 0;
+	free(indices.data);
+
+	return EXIT_SUCCESS;
 }
 
 /* FUNCTIONS IMPLEMENTATIONS */
@@ -79,11 +93,11 @@ void error_handling(int errnumber){
 	exit(1);
 }
 
-int contain_option(char** argv, char *argument_full, char *argument_short){
+int contain_option(char** argv, char *full, char *short_arg){
 
 	int i = 1;
 	while(argv[i] != NULL){
-		if(strcmp(argv[i], argument_full) == 0 || strcmp(argv[i], argument_short) == 0) return 1;
+		if(strcmp(argv[i], full) == 0 || strcmp(argv[i], short_arg) == 0) return 1;
 		++i;
 	}
 
@@ -92,7 +106,7 @@ int contain_option(char** argv, char *argument_full, char *argument_short){
 
 int existingOption(char* option){
 	
-	for(unsigned long i = 0; i < sizeof(options) / sizeof(options[0]); ++i){
+	for(size_t i = 0; i < sizeof(options) / sizeof(options[0]); ++i){
 		if(strcmp(option, options[i]) == 0) return 1;
 	}
 
@@ -112,74 +126,52 @@ void verify_unknown_options(char** argv){
 
 char* to_upper(char* argument){
 
-	for(size_t i = 0; i < strlen(argument); ++i){
+	size_t i = 0; 
+	while(argument[i] != '\0'){
 		if(argument[i] >= 'a' && argument[i] <= 'z'){
 			argument[i] -= 32; 
 		}
+		++i;
 	}		
 	return argument;
 }
 
-void reverse(int argc, char** argv){
+void reverse(int *data, int length){
+
+	int left = 1;
+	int right = length - 1;
 	
-	int i = argc-1;
+	while(left < right){
+
+		int temp = data[left];
+		data[left] = data[right];
+		data[right] = temp;
+
+		++left;
+		--right;
+	}
+}
+
+void print_result(char** argv, int reverseVal, int argc, Indices indices){
+
+	if (reverseVal) reverse(indices.data, indices.length);  
 
 	// Print banner
 	printf("=== ARGC / ARGV INSPECTOR ===\n");
 	// Print argc
 	printf("argc = %d\n", argc);
+		
+	for(int i = 1; i < indices.length; ++i){
 
-	// Print arguments
-	int args_counter = 0;
-	while(i>=0){
-		if(strcmp(argv[i], "--invalidated")){
-			printf("\n[INDEX %d]\n", i);
-			printf("Value:       %s\n", argv[i]);
-			printf("Byte Length: %lu\n", strlen(argv[i]));
-			printf("Address:     %p\n\n", (void *)argv[i]);
-
-			args_counter+=1;
-		}
-		--i;
+		// Print arguments
+		printf("\n[INDEX %d]\n", indices.data[i]);
+		printf("Value:       %s\n", argv[indices.data[i]]);
+		printf("Byte Length: %zu\n", strlen(argv[indices.data[i]]));
+		printf("Address:     %p\n\n", (void *)argv[indices.data[i]]);
 	}
 
 	// Print summary
 	printf("=== SUMMARY ===\n");
-	printf("Arguments excluding argv[0]:       %d\n", args_counter-1);
-	printf("Total arguments including argv[0]: %d\n", args_counter);
-
-}
-
-void print_result(char** argv, int reverseVal, int argc){
-	if(reverseVal == 1){
-		reverse(argc, argv);
-	}else{
-		
-		int i = 0;
-
-		// Print banner
-		printf("=== ARGC / ARGV INSPECTOR ===\n");
-		// Print argc
-		printf("argc = %d\n", argc);
-	
-		// Print arguments
-		int args_counter = 0;
-		while(argv[i] != NULL){
-			if(strcmp(argv[i], "--invalidated")){
-				printf("\n[INDEX %d]\n", i);
-				printf("Value:       %s\n", argv[i]);
-				printf("Byte Length: %lu\n", strlen(argv[i]));
-				printf("Address:     %p\n\n", (void *)argv[i]);
-
-				args_counter+=1;
-			}
-			++i;
-		}
-
-		// Print summary
-		printf("=== SUMMARY ===\n");
-		printf("Arguments excluding argv[0]:       %d\n", args_counter-1);
-		printf("Total arguments including argv[0]: %d\n", args_counter);
-
-	}
+	printf("Arguments excluding argv[0]:       %d\n", indices.length-1);
+	printf("Total arguments including argv[0]: %d\n", indices.length);
 }

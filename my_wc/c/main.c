@@ -124,7 +124,7 @@ int main(int argc, char** argv){
 
 	// FILES
 	
-	if(contain_argument("--stdin", argv) | indices.length == 1){
+	if((contain_argument("--stdin", argv)) | (indices.length == 1)){
 		print_result(argc, argv, indices.length, stdin);	
 	}else{
 

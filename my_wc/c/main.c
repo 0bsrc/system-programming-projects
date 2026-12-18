@@ -124,7 +124,7 @@ int main(int argc, char** argv){
 
 	// FILES
 	
-	if(contain_argument("--stdin", argv) || indices.length == 1){
+	if(contain_argument("--stdin", argv) | indices.length == 1){
 		print_result(argc, argv, indices.length, stdin);	
 	}else{
 
@@ -271,10 +271,6 @@ void print_result(int argc, char** argv, int length, FILE* stream){
 				error_handling(errno);
 			}
 
-			if(feof(stream)){
-				//buffer[r-1] = (buffer[r-1] != '\n')? '\n':buffer[r-1];
-			}
-
 			// if r is smaller than sizeof(buffer) then two things could have happen:
 			// 	- An error - ferror(stream)
 			// 	- The stream just had less bytes than expected and encountered EOF (End Of File).
@@ -287,9 +283,15 @@ void print_result(int argc, char** argv, int length, FILE* stream){
 			// Lines
 			if(buffer[i] == '\n'){
 				++lines;	
+			}
+			
+			// Max line length
+
+			if(buffer[i] == '\n'){
 				max_line_length = ((bytes_after_newline-1) > max_line_length)? bytes_after_newline-1: max_line_length;
 				bytes_after_newline = 0;
 			}
+
 			// Characters
 			if((buffer[i] & 0xC0) != 0x80){
 				++chars;
@@ -313,6 +315,9 @@ void print_result(int argc, char** argv, int length, FILE* stream){
 		bytes += r;
 	}
 
+	max_line_length = (bytes_after_newline > max_line_length)? bytes_after_newline: max_line_length;
+	// LAST CHECK : Stream can end with EOF
+
 	if(argc-length>0){
 		if(contain_argument("--lines", argv) | contain_argument("-l", argv)){
 			printf(" %zu ", lines);
@@ -331,7 +336,7 @@ void print_result(int argc, char** argv, int length, FILE* stream){
 		}
 
 	}else{
-		printf(" %zu %zu %zu ", lines,words,chars);
+		printf(" %zu %zu %zu ", lines,words,bytes);
 	}
 
 }

@@ -5,12 +5,13 @@
 #include <errno.h>
 #include <stdbool.h>
 
-/*my_xxd - VERSION 1*/
+/*my_xxd - VERSION 2*/
 
 /*DEFINING THE PROJECT GOALS
  *
- * This is VERSION 1 of the xxd clone.
+ * This is VERSION 2 of the xxd clone.
  *
+ * VERSION 1 FEATURES ========================================
  * Feature			Will learn:
  * Read a file -> 		fopen, fread, fclose
  * Hexadecimal output ->	Integer formatting, %02x
@@ -20,11 +21,61 @@
  * Command-line arguments ->	argc, argv
  * stdin support	-> 	FILE streams
  * 
+ * VERSION 2 FEATURES (version1 features already included) =========================================
+ * 
+ * VERSION 2 FEATURES
+ * ------------------
+ * 
+ * Output formatting:
+ *   [x] Hexadecimal dump
+ *   [x] ASCII representation
+ *   [x] Configurable bytes per line (-c)
+ *   [x] Configurable byte grouping (-g)
+ *   [x] Uppercase hexadecimal output (-u)
+ *   [x] Decimal offsets (-d)
+ * 
+ * Input / output:
+ *   [x] Read from stdin
+ *   [x] Write to stdout
+ *   [x] Read from an input file
+ *   [x] Write to an output file
+ *   [x] Binary file reading
+ * 
+ * Positioning and limits:
+ *   [x] Skip bytes before reading (-s)
+ *   [x] Limit the number of bytes dumped (-l)
+ *   [x] Adjust displayed offsets (-o)
+ * 
+ * Command-line interface:
+ *   [x] Short options
+ *   [x] Long options (--help, --version)
+ *   [x] Argument validation
+ *   [x] Usage information
+ *   [x] Help information
+ *   [x] Version information
+ * 
+ * Error handling:
+ *   [x] Invalid option handling
+ *   [x] Missing option argument handling
+ *   [x] Invalid numeric argument handling
+ *   [x] Input file error handling
+ *   [x] Output file error handling
+ *   [x] Read error handling
+ *   [x] Integer overflow protection
+ * 
+ * Implementation:
+ *   [x] Modular source code
+ *   [x] Fixed-size read buffer
+ *   [x] No full-file loading into memory
+ *   [x] Makefile
+ *   [x] README documentation
+ *   [x] Test coverage
+ *
  * */
 
 /* Global Variables */
 
-#define VERSION "1.0.0"
+#define VERSION "2.0.0"
 
 #define PROGRAM_NAME "my_xxd"
 

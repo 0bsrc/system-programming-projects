@@ -3,6 +3,7 @@
 #include <string.h>
 #include <ctype.h> // for isprint() 
 #include <errno.h>
+#include <stdbool.h>
 
 /*my_xxd - VERSION 1*/
 
@@ -130,20 +131,38 @@ void print_usage(){
 
 void print_help(){
 
-	printf(
-        "Usage: %s [infile [outfile]]\n"
+    printf(
+        "Usage: %s [options] [infile [outfile]]\n"
         "\n"
         "Display a hexadecimal dump of a file.\n"
         "\n"
         "Arguments:\n"
-        "  infile     Input file (default: stdin)\n"
-        "  outfile    Output file (default: stdout)\n"
+        "  infile              Input file (default: stdin)\n"
+        "  outfile             Output file (default: stdout)\n"
         "\n"
         "Options:\n"
-        "  -h --help        Display this help message\n"
-        "  -v --version        Display version information\n",
+        "  -c COLS              Bytes per line (default: 16)\n"
+        "  -g BYTES             Bytes per group (default: 2)\n"
+        "  -u                   Use uppercase hexadecimal letters\n"
+        "  -d                   Display offsets in decimal\n"
+        "  -s OFFSET            Skip OFFSET bytes before dumping\n"
+        "  -l LENGTH            Stop after LENGTH bytes\n"
+        "  -o OFFSET            Add OFFSET to displayed file positions\n"
+        "  -h, --help           Display this help message\n"
+        "  -v, --version        Display version information\n"
+        "\n"
+        "Examples:\n"
+        "  %s input.bin\n"
+        "  %s -c 8 -g 1 input.bin\n"
+        "  %s -s 16 -l 64 input.bin output.txt\n"
+        "  %s -u -d input.bin\n",
+        PROGRAM_NAME,
+        PROGRAM_NAME,
+        PROGRAM_NAME,
+        PROGRAM_NAME,
         PROGRAM_NAME
     );
+
 }
 
 void print_version(){

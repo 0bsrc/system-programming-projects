@@ -4,6 +4,7 @@
 #include <ctype.h> // for isprint() 
 #include <errno.h>
 #include <stdbool.h>
+#include <getopt.h>
 
 /*my_xxd - VERSION 2*/
 
@@ -105,7 +106,7 @@ void print_usage();
 void print_help();
 bool contain_argument(char*, char**);
 void print_version();
-void print_everytghin(Output_formatting);
+void print_everything(Output_formatting);
 
 Ouput_formatting display_default_formatting();
 
@@ -119,9 +120,6 @@ int main(int argc, char**argv){
 	if(contain_argument("--version", argv) | contain_argument("-v", argv)) print_version();
 
 	/*ERROR HANDLING*/
-
-	// Verify If there are unknown options
-	//verify_unknown_options();
 
 	// Default formatting
 	
@@ -189,12 +187,6 @@ int main(int argc, char**argv){
 /*Functions Implementations*/
 
 // Default formatting
-
-// Verify Unknown Options
-
-void verify_unknown_options(char** argv){
-
-}
 
 Output_formatting display_default_formatting(){
 

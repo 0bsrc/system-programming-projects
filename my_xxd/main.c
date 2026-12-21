@@ -5,6 +5,7 @@
 #include <errno.h>
 #include <stdbool.h>
 #include <getopt.h>
+#include <stdint.h>
 
 /*my_xxd - VERSION 2*/
 
@@ -70,8 +71,8 @@
 
 typedef struct {
 
-	File* input;
-	File* output;
+	FILE* input;
+	FILE* output;
 
 	size_t cols;           
 	size_t group_size;    
@@ -98,7 +99,8 @@ struct option long_options[] = {
     {"help",      no_argument,       NULL, 'h'},
     {"version",   no_argument,       NULL, 'v'},
     {NULL,        0,                 NULL,  0 }
-}
+};
+
 /* Prototyeps */
 
 void error_handling(int);
@@ -107,8 +109,7 @@ void print_help();
 bool contain_argument(char*, char**);
 void print_version();
 void print_everything(Output_formatting);
-
-Ouput_formatting display_default_formatting();
+Output_formatting display_default_formatting();
 
 /* Main */
 
@@ -129,37 +130,40 @@ int main(int argc, char**argv){
 	int opt;
 	// FIFTH option : int *longindex; should store the pointer to the index value of the found option
 	while((opt = getopt_long(argc, argv, "c:g:uds:l:o:", long_options, NULL)) != -1){
-		case 'c': 
-			output_formatting.cols = atoi(optard); 
-			break;
-		case 'g': 
-			output_formatting.groupsize = atoi(optard); 
-			break;
-		case 'u': 
-			output_formatting.uppercase = true; 
-			break;
-		case 'd': 
-			output_formatting.decimal_offset = true; 
-			break;
-		case 's': 
-			output_formatting.seek = atoi(optard); 
-			output_formatting.has_seek = true;
-			break;
-		case 'l': 
-			output_formatting.len = atoi(optard); 
-			output_formatting.has_len = true;
-			break;
-		case 'o': 
-			output_formatting.display_offset = atoi(optard);
-			break;
-		case ':': 
-			fprintf(stderr, "Error : Missing argument for option %s\n", argv[optind-1]);
-			return 1;
-			// Missing argument
-		case '?': // Unknown option (same as default)
-		default:
-			fprintf(stderr, "Error: Unknow option %s\nTry '%s --help' for more information.\n", argv[optind - 1], argv[0]);
-        		return 1;
+		switch (opt){
+
+			case 'c': 
+				output_formatting.cols = atoi(optarg); 
+				break;
+			case 'g': 
+				output_formatting.group_size = atoi(optarg); 
+				break;
+			case 'u': 
+				output_formatting.uppercase = true; 
+				break;
+			case 'd': 
+				output_formatting.decimal_offset = true; 
+				break;
+			case 's': 
+				output_formatting.seek = atoi(optarg); 
+				output_formatting.has_seek = true;
+				break;
+			case 'l': 
+				output_formatting.len = atoi(optarg); 
+				output_formatting.has_len = true;
+				break;
+			case 'o': 
+				output_formatting.display_offset = atoi(optarg);
+				break;
+			case ':': 
+				fprintf(stderr, "Error : Missing argument for option %s\n", argv[optind-1]);
+				return 1;
+				// Missing argument
+			case '?': // Unknown option (same as default)
+			default:
+				fprintf(stderr, "Error: Unknow option %s\nTry '%s --help' for more information.\n", argv[optind - 1], argv[0]);
+				return 1;
+		}
 	}
 
 	// Max (optind + 2) number of arguments
@@ -171,7 +175,7 @@ int main(int argc, char**argv){
 	output_formatting.input = ((argc == optind+1) || (argc == optind+2))? fopen(argv[optind], "r"): stdin;
 	if(output_formatting.input == NULL) error_handling(errno);
 
-	output_formatting.output = (argc == optind+2)? fopen(argv[opting+1], "w+"): stdout;
+	output_formatting.output = (argc == optind+2)? fopen(argv[optind+1], "w+"): stdout;
 	if((output_formatting.output == NULL)) error_handling(errno);
 	
 	// Print everything
@@ -193,12 +197,11 @@ Output_formatting display_default_formatting(){
     return (Output_formatting){
         .cols = 16,
         .group_size = 2,
-        .uppercase = false,
+        .uppercase = true,
         .decimal_offset = false,
         .seek = 0,
         .has_seek = false,
         .len = 0,
-        .has_len = false,
         .display_offset = 0,
         .input = stdin,
         .output = stdout
@@ -211,7 +214,82 @@ Output_formatting display_default_formatting(){
 
 void print_everything(Output_formatting output_formatting){
 
+	// Size of Bytes to Display Per line
+	size_t size = output_formatting.cols;
+	// Offset starting point
+	uint64_t offset = output_formatting.display_offset;
+	// Bytes grouping
+	size_t group_size = output_formatting.group_size;
+	// Offset in decimal or default (hex)
+	bool is_offset_decimal = output_formatting.decimal_offset;
+	// Hex can be in uppercase or lowercase
+	bool is_uppercase = output_formatting.uppercase;
+	// Stop after len bytes
+	uint64_t len = output_formatting.len;
+	bool has_len = (len == true);
+	uint64_t read_bytes;
+
+	// Input and Output
+	FILE* input = output_formatting.input;
+	FILE* output = output_formatting.output;
+
+	// Buffer For Storing the bytes and variable for storing bytes read by fread. 
+	char buffer[size];
+	size_t r;
+	int padding;
+
+	// fseek	
+
+	while((r = fread(buffer,1,size,input)) > 0){
+
+		r = (has_len && len-read_bytes < r)? (len-read_bytes):r;
+		
+		padding = size;
+		char ascii_string[r];
+		
+		// Print the offset in hexadecimal format
+		fprintf(output, 
+			is_offset_decimal ? "%08ld: ":"%08lx: ", 
+			offset);
+		// Print every byte as two hexadecimal values.
+		for(size_t i = 0; i < r; ++i){
+			fprintf(output, 
+				is_uppercase ? "%02X%s":"%02x%s",
+				buffer[i],
+				((i+1) % group_size == 0 || i == r - 1) ? " " : "");
+			ascii_string[i] = (!isprint(buffer[i]))? '.': buffer[i];
+
+		}
+
+		fprintf(output, "%*s", ((padding-(int)r)*2+((padding-(int)r)/2)), "");
+		fwrite(ascii_string, 1, r, output);
+		printf("\n");
+
+		// END after `len` bytes
+		read_bytes+=r;
+
+		if(read_bytes >= len) break;
+
+		offset += r;	
+	}
+
+/*	FILE* input;
+	FILE* output;
+
+	size_t cols;           
+	size_t group_size;    
+	bool uppercase;       
+	bool decimal_offset;   
+
+	int64_t seek;        
+	bool has_seek;      
+	uint64_t len;      
+	bool has_len;    
+
+	uint64_t display_offset; */
 }
+
+// Contain argument?
 
 bool contain_argument(char* argument, char** argv){
 	

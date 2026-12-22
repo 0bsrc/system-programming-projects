@@ -155,13 +155,10 @@ int main(int argc, char**argv){
 			case 'o': 
 				output_formatting.display_offset = atoi(optarg);
 				break;
-			case ':': 
-				fprintf(stderr, "Error : Missing argument for option %s\n", argv[optind-1]);
-				return 1;
-				// Missing argument
-			case '?': // Unknown option (same as default)
+			//case ':': 
+			//case '?': // Unknown option (same as default)
 			default:
-				fprintf(stderr, "Error: Unknow option %s\nTry '%s --help' for more information.\n", argv[optind - 1], argv[0]);
+				fprintf(stderr, "Try '%s --help' for more information.\n", argv[0]);
 				return 1;
 		}
 	}
@@ -197,7 +194,7 @@ Output_formatting display_default_formatting(){
     return (Output_formatting){
         .cols = 16,
         .group_size = 2,
-        .uppercase = true,
+        .uppercase = false,
         .decimal_offset = false,
         .seek = 0,
         .has_seek = false,
@@ -226,8 +223,12 @@ void print_everything(Output_formatting output_formatting){
 	bool is_uppercase = output_formatting.uppercase;
 	// Stop after len bytes
 	uint64_t len = output_formatting.len;
-	bool has_len = (len == true);
-	uint64_t read_bytes;
+	bool has_len = (len);
+	uint64_t read_bytes = 0;
+
+	// Seek	
+	int64_t seek_value = output_formatting.seek;        
+	bool has_seek = (seek_value);
 
 	// Input and Output
 	FILE* input = output_formatting.input;
@@ -238,11 +239,15 @@ void print_everything(Output_formatting output_formatting){
 	size_t r;
 	int padding;
 
-	// fseek	
+	// fseek
+	if(has_seek && (fseek(input,seek_value,((seek_value > 0)? SEEK_SET:SEEK_END)) != 0)){
+		fprintf(stderr, "Sorry, cannot seek.");
+		exit(1);
+	}
 
 	while((r = fread(buffer,1,size,input)) > 0){
 
-		r = (has_len && len-read_bytes < r)? (len-read_bytes):r;
+		r = (has_len && (len-read_bytes) < r)? (len-read_bytes):r;
 		
 		padding = size;
 		char ascii_string[r];
@@ -261,14 +266,25 @@ void print_everything(Output_formatting output_formatting){
 
 		}
 
-		fprintf(output, "%*s", ((padding-(int)r)*2+((padding-(int)r)/2)), "");
+		//  This Code block is BAD
+		int missing = padding - (int)r;
+
+		int expected_spaces = (padding) / group_size;
+		int actual_spaces = (r) / group_size;
+
+		int spaces = missing * 2 + expected_spaces - actual_spaces;
+
+		
+		while (spaces-- > 0)
+		    fputc(' ', output);
+
 		fwrite(ascii_string, 1, r, output);
-		printf("\n");
+		fprintf(output,"\n");
 
 		// END after `len` bytes
 		read_bytes+=r;
 
-		if(read_bytes >= len) break;
+		if(has_len && read_bytes >= len) break;
 
 		offset += r;	
 	}

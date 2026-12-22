@@ -5,11 +5,12 @@
 
 # Executables FOR c
 argc-argv-inspector/c/argc-argv-inspector
-wc-clone/c/wc-clone
+my_wc/my_wc
+my_xxd/my_xxd
 
 # Rust build artifacts
 target/
 
 # Others
 files-readme-structure.md
-
+my_wc/debugging/template.md

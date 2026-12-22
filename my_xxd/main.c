@@ -80,9 +80,7 @@ typedef struct {
 	bool decimal_offset;   
 
 	int64_t seek;        
-	bool has_seek;      
-	uint64_t len;      
-	bool has_len;    
+	uint64_t len;         
 
 	uint64_t display_offset; 
 
@@ -100,6 +98,11 @@ struct option long_options[] = {
     {"version",   no_argument,       NULL, 'v'},
     {NULL,        0,                 NULL,  0 }
 };
+
+typedef struct {
+	int* data;
+	int length;
+} Indices;
 
 /* Prototyeps */
 
@@ -146,11 +149,9 @@ int main(int argc, char**argv){
 				break;
 			case 's': 
 				output_formatting.seek = atoi(optarg); 
-				output_formatting.has_seek = true;
 				break;
 			case 'l': 
 				output_formatting.len = atoi(optarg); 
-				output_formatting.has_len = true;
 				break;
 			case 'o': 
 				output_formatting.display_offset = atoi(optarg);
@@ -197,7 +198,6 @@ Output_formatting display_default_formatting(){
         .uppercase = false,
         .decimal_offset = false,
         .seek = 0,
-        .has_seek = false,
         .len = 0,
         .display_offset = 0,
         .input = stdin,
@@ -235,7 +235,7 @@ void print_everything(Output_formatting output_formatting){
 	FILE* output = output_formatting.output;
 
 	// Buffer For Storing the bytes and variable for storing bytes read by fread. 
-	char buffer[size];
+	uint8_t buffer[size];
 	size_t r;
 	int padding;
 
@@ -246,11 +246,17 @@ void print_everything(Output_formatting output_formatting){
 	}
 
 	while((r = fread(buffer,1,size,input)) > 0){
+		
+		Indices indices = {
+			.data = malloc(r * sizeof *indices.data),
+			.length = 0,
+		};
 
 		r = (has_len && (len-read_bytes) < r)? (len-read_bytes):r;
+
+		uint8_t ascii_string[r];
 		
 		padding = size;
-		char ascii_string[r];
 		
 		// Print the offset in hexadecimal format
 		fprintf(output, 
@@ -262,19 +268,22 @@ void print_everything(Output_formatting output_formatting){
 				is_uppercase ? "%02X%s":"%02x%s",
 				buffer[i],
 				((i+1) % group_size == 0 || i == r - 1) ? " " : "");
-			ascii_string[i] = (!isprint(buffer[i]))? '.': buffer[i];
 
+			ascii_string[i] = (!isprint(buffer[i]))? '.': buffer[i];
+			// !Important: Notice that multi-byte characters can have the first bit of their bytes starting with 1.
+			// In a char-signed system that binary number (because it starts with 1) can be considered a negative number.
+			// It's recommended to make sure the buffer is unsigned, so that the number is not treated as negative number.
 		}
 
-		//  This Code block is BAD
+		//  This block of code is horrible
 		int missing = padding - (int)r;
 
-		int expected_spaces = (padding) / group_size;
-		int actual_spaces = (r) / group_size;
+		int expected_spaces = (padding+group_size-1) / group_size;
+		int actual_spaces = (r+group_size-1) / group_size;
 
 		int spaces = missing * 2 + expected_spaces - actual_spaces;
-
 		
+		fputc(' ', output);
 		while (spaces-- > 0)
 		    fputc(' ', output);
 
@@ -287,22 +296,9 @@ void print_everything(Output_formatting output_formatting){
 		if(has_len && read_bytes >= len) break;
 
 		offset += r;	
+		free(indices.data);
 	}
 
-/*	FILE* input;
-	FILE* output;
-
-	size_t cols;           
-	size_t group_size;    
-	bool uppercase;       
-	bool decimal_offset;   
-
-	int64_t seek;        
-	bool has_seek;      
-	uint64_t len;      
-	bool has_len;    
-
-	uint64_t display_offset; */
 }
 
 // Contain argument?

@@ -20,7 +20,7 @@ File: /bin/ls
 ```
 
 ## How It Works
-**Briefly explain your implementation approach:**
+
 
 ## References & Resources
 * [The 101 of ELF files on Linux: Understanding and Analysis](https://linux-audit.com/elf-binaries-on-linux-understanding-and-analysis/) - For getting the big picture

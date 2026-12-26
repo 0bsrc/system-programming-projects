@@ -170,6 +170,8 @@ int main(int argc, char**argv){
 		return 1;
 	}
 
+	// ERROR HANDLING - Options Not Before filenames
+	
 	output_formatting.input = ((argc == optind+1) || (argc == optind+2))? fopen(argv[optind], "r"): stdin;
 	if(output_formatting.input == NULL) error_handling(errno);
 
